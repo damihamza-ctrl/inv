@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Manager - Company Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --standard-bg: #fffbeb;
+            --standard-border: #fcd34d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        header h1 {
+            text-align: center;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 1.75rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            .container { padding: 1rem; }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-light);
+            margin-bottom: 0.375rem;
+        }
+
+        input[type="text"],
+        input[type="date"] {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            background: #fff;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover { background: #d97706; }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover { background: #dc2626; }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover { background: #059669; }
+
+        .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8rem; }
+
+        .btn-lg { padding: 0.875rem 1.75rem; font-size: 1rem; }
+
+        .accessories-section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-standard {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-event {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .add-accessory {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .add-accessory input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            background: #f1f5f9;
+            border: 1.5px dashed var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: var(--text-light);
+            transition: all 0.2s;
+        }
+
+        .file-label:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .file-label.has-file {
+            background: #dcfce7;
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .accessories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .accessory-card {
+            background: #fff;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .accessory-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .accessory-card.selected {
+            border-color: var(--success);
+            background: #f0fdf4;
+        }
+
+        .accessory-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--success);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .accessory-card.standard {
+            background: var(--standard-bg);
+            border-color: var(--standard-border);
+        }
+
+        .accessory-card.standard:hover {
+            border-color: var(--warning);
+        }
+
+        .standard-ribbon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background: var(--warning);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-bottom-right-radius: 8px;
+            z-index: 2;
+        }
+
+        .accessory-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            background: #f8fafc;
+            display: block;
+        }
+
+        .accessory-info {
+            padding: 0.875rem;
+        }
+
+        .accessory-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            word-break: break-word;
+        }
+
+        .accessory-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .accessory-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .summary {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .summary h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.625rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .summary-item:last-child { border-bottom: none; }
+
+        .summary-label { color: var(--text-light); font-size: 0.875rem; }
+        .summary-value { font-weight: 500; }
+
+        .selected-list {
+            margin-top: 1rem;
+        }
+
+        .selected-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            background: #dbeafe;
+            color: var(--primary);
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin: 0.25rem;
+        }
+
+        .selected-tag.standard-tag {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        .notification.show { transform: translateX(0); }
+
+        .notification.warning {
+            background: var(--warning);
+        }
+
+        .instructions {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: #1e40af;
+        }
+
+        .instructions strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .export-section {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .export-section p {
+            font-size: 0.85rem;
+            color: #166534;
+            margin-bottom: 0.75rem;
+        }
+
+        .pdf-section {
+            background: #eff6ff;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .pdf-section h3 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .pdf-section p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        /* PDF Preview Styles */
+        #pdfPreview {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        #pdfPreviewContent {
+            background: white;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            border-radius: 8px;
+        }
+
+        .pdf-header {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pdf-header h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .pdf-header p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .pdf-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .pdf-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pdf-info-label {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .pdf-info-value {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .pdf-items-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .pdf-item {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+        }
+
+        .pdf-item img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .pdf-item-name {
+            font-weight: 500;
+        }
+
+        .pdf-item-type {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            margin-top: 0.25rem;
+        }
+
+        .pdf-footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+        }
+
+        .close-preview {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            z-index: 2001;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Batch Upload Styles */
+        .batch-upload-area {
+            background: #f8fafc;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .batch-upload-area:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .batch-upload-area.dragover {
+            border-color: var(--success);
+            background: #f0fdf4;
+        }
+
+        .batch-upload-area svg {
+            width: 48px;
+            height: 48px;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+        }
+
+        .batch-upload-area p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .batch-upload-area .hint {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .batch-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+
+        .batch-item {
+            background: white;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .batch-item:hover {
+            border-color: var(--primary);
+        }
+
+        .batch-item img {
+            width: 100%;
+            height: 100px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .batch-item input {
+            width: 100%;
+            padding: 0.5rem;
+            border: none;
+            border-top: 1px solid var(--border);
+            font-size: 0.8rem;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .batch-item input:focus {
+            outline: none;
+            background: #eff6ff;
+        }
+
+        .batch-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .upload-counter {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📋 Event Management Portal</h1>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Customer & Event Info -->
+        <div class="grid">
+            <div class="card">
+                <h2>👤 Customer Details</h2>
+                <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName" placeholder="Enter customer name...">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📅 Event Information</h2>
+                <div class="form-group">
+                    <label for="eventDate">Date of Event</label>
+                    <input type="date" id="eventDate">
+                </div>
+                <div class="form-group">
+                    <label for="eventPlace">Place of Event</label>
+                    <input type="text" id="eventPlace" placeholder="Enter event location...">
+                </div>
+            </div>
+        </div>
+
+        <!-- Standard Accessories (Always Visible) -->
+        <div class="accessories-section">
+            <div class="section-header">
+                <h2 class="section-title">⭐ Standard Company Accessories</h2>
+                <span class="badge badge-standard">Always Available</span>
+            </div>
+            <div class="instructions">
+                <strong>How to add multiple images at once:</strong> 
+                1. Click the area below or drag & drop images from your PC<br>
+                2. Select <strong>multiple pictures</strong> (hold Ctrl or Shift)<br>
+                3. Edit names if needed, then click "Add All to Inventory"<br>
+                4. Click "Select" on items your customer wants
+            </div>
+
+            <!-- Batch Upload Area -->
+            <div class="batch-upload-area" id="batchUploadArea" onclick="document.getElementById('batchFiles').click()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a2.25 2.25 0 002.25-2.25V6a2.25 2.25 0 00-2.25-2.25H3.75A2.25 2.25 0 001.5 6v12a2.25 2.25 0 002.25 2.25zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                </svg>
+                <p><strong>Click here or Drag & Drop images</strong></p>
+                <p class="hint">Select multiple files from your PC (Ctrl+Click or Shift+Click)</p>
+                <input type="file" id="batchFiles" accept="image/*" multiple style="display: none;" onchange="handleBatchSelect(this)">
+            </div>
+
+            <!-- Batch Preview (hidden initially) -->
+            <div id="batchPreviewSection" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="font-size: 1rem; font-weight: 600;">
+                        Preview 
+                        <span class="upload-counter" id="uploadCounter">0</span>
+                    </h3>
+                    <button class="btn btn-sm btn-danger" onclick="clearBatch()">Clear All</button>
+                </div>
+                <div class="batch-preview" id="batchPreview"></div>
+                <div class="batch-actions">
+                    <button class="btn btn-warning" onclick="addAllBatch()">⭐ Add All to Standard Inventory</button>
+                    <button class="btn btn-primary" onclick="addAllBatchAsEvent()">➕ Add All as Event Items</button>
+                </div>
+            </div>
+
+            <!-- Single Add (for one-offs) -->
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+                <p style="font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.75rem;">Or add one item manually:</p>
+                <div class="add-accessory" style="margin-bottom: 0;">
+                    <input type="text" id="stdName" placeholder="Accessory name">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="stdImage" accept="image/*" onchange="updateFileLabel(this, 'stdFileLabel')">
+                        <label for="stdImage" class="file-label" id="stdFileLabel">
+                            📷 Choose Image
+                        </label>
+                    </div>
+                    <button class="btn btn-warning" onclick="addStandard()">⭐ Add Single</button>
+                </div>
+            </div>
+
+            <div class="accessories-grid" id="standardContainer"></div>
+
+            <div class="export-section" id="exportSection" style="display: none;">
+                <p>⚠️ <strong>You have added new Standard accessories with images from your PC.</strong><br>
+                To save these permanently, click the button below to download the updated file.</p>
+                <button class="btn btn-primary" onclick="exportHTML()">💾 Save Updated File with Images</button>
+            </div>
+        </div>
+
+        <!-- Event Accessories (Temporary) -->
+        <div class="accessories-section">
+            <div class="section-header">
+                <h2 class="section-title">📅 Event-Specific Accessories</h2>
+                <span class="badge badge-event">Temporary</span>
+            </div>
+            <p style="color: var(--text-light); font-size: 0.875rem; margin-bottom: 1rem;">
+                Add one-time accessories for this specific event. These won't be saved for next time.
+            </p>
+
+            <div class="add-accessory">
+                <input type="text" id="evtName" placeholder="Accessory name (e.g., Special Flower Arrangement)">
+                <div class="file-input-wrapper">
+                    <input type="file" id="evtImage" accept="image/*" onchange="updateFileLabel(this, 'evtFileLabel')">
+                    <label for="evtImage" class="file-label" id="evtFileLabel">
+                        📷 Choose Image
+                    </label>
+                </div>
+                <button class="btn btn-primary" onclick="addEvent()">➕ Add for This Event</button>
+            </div>
+
+            <div id="eventContainer">
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <p>No event-specific accessories added.</p>
+                    <p style="font-size: 0.8rem; margin-top: 0.5rem;">Add temporary items for this customer above</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Download Section -->
+        <div class="pdf-section" id="pdfSection" style="display: none;">
+            <h3>📄 Customer Selection Complete!</h3>
+            <p>Download a professional PDF with all selected accessories for this customer.</p>
+            <button class="btn btn-success btn-lg" onclick="generatePDF()">
+                📥 Download Customer PDF
+            </button>
+        </div>
+
+        <!-- Live Summary -->
+        <div class="summary">
+            <h2>📊 Event Summary</h2>
+            <div class="summary-item">
+                <span class="summary-label">Customer</span>
+                <span class="summary-value" id="summaryCustomer">-</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Date</span>
+                <span class="summary-value" id="summaryDate">-</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Location</span>
+                <span class="summary-value" id="summaryPlace">-</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Selected Accessories</span>
+                <span class="summary-value" id="summaryCount">0 items</span>
+            </div>
+            <div class="selected-list" id="selectedList"></div>
+        </div>
+    </div>
+
+    <!-- PDF Preview Overlay -->
+    <div id="pdfPreview">
+        <button class="close-preview" onclick="closePDFPreview()">✕</button>
+        <div id="pdfPreviewContent"></div>
+    </div>
+
+    <div class="notification" id="notification">Action completed successfully!</div>
+
+    <script>
+        // ============================================
+        // STANDARD ACCESSORIES - START EMPTY, YOU ADD YOURS
+        // ============================================
+        let standardAccessories = [];
+        let eventAccessories = [];
+        let selectedIds = new Set();
+        let needsExport = false;
+        let batchFiles = [];
+
+        // Update summary when inputs change
+        document.getElementById('customerName').addEventListener('input', updateSummary);
+        document.getElementById('eventDate').addEventListener('change', updateSummary);
+        document.getElementById('eventPlace').addEventListener('input', updateSummary);
+
+        // Drag & Drop support
+        const uploadArea = document.getElementById('batchUploadArea');
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+            if (files.length > 0) {
+                processBatchFiles(files);
+            }
+        });
+
+        function updateSummary() {
+            document.getElementById('summaryCustomer').textContent = 
+                document.getElementById('customerName').value || '-';
+            document.getElementById('summaryDate').textContent = 
+                document.getElementById('eventDate').value || '-';
+            document.getElementById('summaryPlace').textContent = 
+                document.getElementById('eventPlace').value || '-';
+        }
+
+        function showNotification(message, type = 'success') {
+            const notif = document.getElementById('notification');
+            notif.textContent = message;
+            notif.className = 'notification show' + (type === 'warning' ? ' warning' : '');
+            setTimeout(() => notif.classList.remove('show'), 2500);
+        }
+
+        function updateFileLabel(input, labelId) {
+            const label = document.getElementById(labelId);
+            if (input.files && input.files[0]) {
+                label.textContent = '✅ ' + input.files[0].name;
+                label.classList.add('has-file');
+            }
+        }
+
+        // ============================================
+        // BATCH UPLOAD - MULTIPLE FILES
+        // ============================================
+        function handleBatchSelect(input) {
+            const files = Array.from(input.files);
+            if (files.length === 0) return;
+            processBatchFiles(files);
+            input.value = ''; // Reset so same files can be selected again
+        }
+
+        function processBatchFiles(files) {
+            batchFiles = files.map((file, index) => ({
+                file: file,
+                name: file.name.replace(/\.[^/.]+$/, ""), // Remove extension
+                preview: null
+            }));
+
+            // Generate previews
+            let loadedCount = 0;
+            batchFiles.forEach((item, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    item.preview = e.target.result;
+                    loadedCount++;
+                    if (loadedCount === batchFiles.length) {
+                        renderBatchPreview();
+                    }
+                };
+                reader.readAsDataURL(item.file);
+            });
+        }
+
+        function renderBatchPreview() {
+            const container = document.getElementById('batchPreview');
+            const section = document.getElementById('batchPreviewSection');
+            const counter = document.getElementById('uploadCounter');
+
+            counter.textContent = batchFiles.length;
+
+            container.innerHTML = batchFiles.map((item, index) => `
+                <div class="batch-item">
+                    <img src="${item.preview}" alt="Preview">
+                    <input type="text" 
+                           value="${item.name}" 
+                           id="batchName-${index}"
+                           placeholder="Name this item..."
+                           onchange="updateBatchName(${index}, this.value)">
+                </div>
+            `).join('');
+
+            section.classList.remove('hidden');
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateBatchName(index, newName) {
+            batchFiles[index].name = newName.trim() || batchFiles[index].name;
+        }
+
+        function clearBatch() {
+            batchFiles = [];
+            document.getElementById('batchPreviewSection').classList.add('hidden');
+            document.getElementById('batchPreview').innerHTML = '';
+            showNotification('Batch cleared');
+        }
+
+        function addAllBatch() {
+            if (batchFiles.length === 0) return;
+
+            let added = 0;
+            batchFiles.forEach(item => {
+                const accessory = {
+                    id: 'std-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                    name: item.name,
+                    image: item.preview
+                };
+                standardAccessories.push(accessory);
+                added++;
+            });
+
+            needsExport = true;
+            document.getElementById('exportSection').style.display = 'block';
+
+            renderAll();
+            clearBatch();
+            showNotification(`⭐ Added ${added} items to Standard inventory! Save the file to keep them.`, 'warning');
+        }
+
+        function addAllBatchAsEvent() {
+            if (batchFiles.length === 0) return;
+
+            let added = 0;
+            batchFiles.forEach(item => {
+                const accessory = {
+                    id: 'evt-' + Date.now() + '-' + Math.random().toString(36).substr(2, 5),
+                    name: item.name,
+                    image: item.preview
+                };
+                eventAccessories.push(accessory);
+                added++;
+            });
+
+            renderAll();
+            clearBatch();
+            showNotification(`➕ Added ${added} items for this event!`);
+        }
+
+        // ============================================
+        // SELECTION & MANAGEMENT
+        // ============================================
+        function toggleSelection(id) {
+            if (selectedIds.has(id)) {
+                selectedIds.delete(id);
+            } else {
+                selectedIds.add(id);
+            }
+            renderAll();
+            updateSelectedSummary();
+            checkPDFReady();
+        }
+
+        function removeStandard(id) {
+            if (!confirm('Remove this item from your permanent Standard inventory?')) return;
+            standardAccessories = standardAccessories.filter(a => a.id !== id);
+            selectedIds.delete(id);
+            renderAll();
+            updateSelectedSummary();
+            checkPDFReady();
+            showNotification('Removed from Standard inventory');
+        }
+
+        function removeEvent(id) {
+            if (!confirm('Remove this event-specific accessory?')) return;
+            eventAccessories = eventAccessories.filter(a => a.id !== id);
+            selectedIds.delete(id);
+            renderAll();
+            updateSelectedSummary();
+            checkPDFReady();
+            showNotification('Event accessory removed');
+        }
+
+        function addStandard() {
+            const nameInput = document.getElementById('stdName');
+            const imageInput = document.getElementById('stdImage');
+            const name = nameInput.value.trim();
+            const file = imageInput.files[0];
+
+            if (!name) {
+                alert('Please enter an accessory name');
+                return;
+            }
+
+            if (!file) {
+                alert('Please choose an image from your PC');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const accessory = {
+                    id: 'std-' + Date.now(),
+                    name: name,
+                    image: e.target.result
+                };
+                standardAccessories.push(accessory);
+                needsExport = true;
+                document.getElementById('exportSection').style.display = 'block';
+                renderAll();
+                nameInput.value = '';
+                imageInput.value = '';
+                document.getElementById('stdFileLabel').textContent = '📷 Choose Image';
+                document.getElementById('stdFileLabel').classList.remove('has-file');
+                showNotification('⭐ Added to Standard inventory! Save the file to keep it forever.', 'warning');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addEvent() {
+            const nameInput = document.getElementById('evtName');
+            const imageInput = document.getElementById('evtImage');
+            const name = nameInput.value.trim();
+            const file = imageInput.files[0];
+
+            if (!name) {
+                alert('Please enter an accessory name');
+                return;
+            }
+
+            let imageUrl = 'https://via.placeholder.com/300x200?text=No+Image';
+
+            const createAccessory = (url) => {
+                const accessory = {
+                    id: 'evt-' + Date.now(),
+                    name: name,
+                    image: url
+                };
+                eventAccessories.push(accessory);
+                renderAll();
+                nameInput.value = '';
+                imageInput.value = '';
+                document.getElementById('evtFileLabel').textContent = '📷 Choose Image';
+                document.getElementById('evtFileLabel').classList.remove('has-file');
+                showNotification('Event accessory added!');
+            };
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    createAccessory(e.target.result);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                createAccessory(imageUrl);
+            }
+        }
+
+        function checkPDFReady() {
+            const hasSelections = selectedIds.size > 0;
+            const hasCustomer = document.getElementById('customerName').value.trim() !== '';
+            const pdfSection = document.getElementById('pdfSection');
+
+            if (hasSelections && hasCustomer) {
+                pdfSection.style.display = 'block';
+            } else {
+                pdfSection.style.display = 'none';
+            }
+        }
+
+        function updateSelectedSummary() {
+            const allAccessories = [...standardAccessories, ...eventAccessories];
+            const selected = allAccessories.filter(a => selectedIds.has(a.id));
+            document.getElementById('summaryCount').textContent = 
+                selected.length + (selected.length === 1 ? ' item' : ' items');
+
+            const list = document.getElementById('selectedList');
+            if (selected.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-light); font-size: 0.8rem;">No accessories selected yet. Click "Select" on items the customer wants.</p>';
+            } else {
+                list.innerHTML = selected.map(a => {
+                    const isStandard = a.id.startsWith('std-');
+                    return `<span class="selected-tag ${isStandard ? 'standard-tag' : ''}">${isStandard ? '⭐ ' : ''}${a.name}</span>`;
+                }).join('');
+            }
+        }
+
+        function renderStandard() {
+            const container = document.getElementById('standardContainer');
+
+            if (standardAccessories.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <p>Your Standard inventory is empty.</p>
+                        <p style="font-size: 0.8rem; margin-top: 0.5rem;">Add your company accessories using the upload area above</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = standardAccessories.map(acc => `
+                <div class="accessory-card standard ${selectedIds.has(acc.id) ? 'selected' : ''}" data-id="${acc.id}">
+                    <div class="standard-ribbon">⭐ STANDARD</div>
+                    <img src="${acc.image}" alt="${acc.name}" class="accessory-img">
+                    <div class="accessory-info">
+                        <div class="accessory-name">${acc.name}</div>
+                        <div class="accessory-actions">
+                            <button class="btn btn-sm ${selectedIds.has(acc.id) ? 'btn-secondary' : 'btn-primary'}" 
+                                    onclick="toggleSelection('${acc.id}')">
+                                ${selectedIds.has(acc.id) ? '✓ Selected' : 'Select'}
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="removeStandard('${acc.id}')">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderEvent() {
+            const container = document.getElementById('eventContainer');
+
+            if (eventAccessories.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <p>No event-specific accessories added.</p>
+                        <p style="font-size: 0.8rem; margin-top: 0.5rem;">Add temporary items for this customer above</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '<div class="accessories-grid">' + 
+                eventAccessories.map(acc => `
+                    <div class="accessory-card ${selectedIds.has(acc.id) ? 'selected' : ''}" data-id="${acc.id}">
+                        <img src="${acc.image}" alt="${acc.name}" class="accessory-img">
+                        <div class="accessory-info">
+                            <div class="accessory-name">${acc.name}</div>
+                            <div class="accessory-actions">
+                                <button class="btn btn-sm ${selectedIds.has(acc.id) ? 'btn-secondary' : 'btn-primary'}" 
+                                        onclick="toggleSelection('${acc.id}')">
+                                    ${selectedIds.has(acc.id) ? '✓ Selected' : 'Select'}
+                                </button>
+                                <button class="btn btn-sm btn-danger" onclick="removeEvent('${acc.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('') + 
+            '</div>';
+        }
+
+        function renderAll() {
+            renderStandard();
+            renderEvent();
+        }
+
+        // ============================================
+        // PDF GENERATION
+        // ============================================
+        function generatePDF() {
+            const customer = document.getElementById('customerName').value || 'Customer';
+            const date = document.getElementById('eventDate').value || 'Not specified';
+            const place = document.getElementById('eventPlace').value || 'Not specified';
+
+            const allAccessories = [...standardAccessories, ...eventAccessories];
+            const selected = allAccessories.filter(a => selectedIds.has(a.id));
+
+            if (selected.length === 0) {
+                alert('Please select at least one accessory first.');
+                return;
+            }
+
+            const previewHTML = `
+                <div class="pdf-header">
+                    <h1>Event Accessories Selection</h1>
+                    <p>Prepared for your special event</p>
+                </div>
+
+                <div class="pdf-info-grid">
+                    <div class="pdf-info-item">
+                        <span class="pdf-info-label">Customer Name</span>
+                        <span class="pdf-info-value">${customer}</span>
+                    </div>
+                    <div class="pdf-info-item">
+                        <span class="pdf-info-label">Event Date</span>
+                        <span class="pdf-info-value">${date}</span>
+                    </div>
+                    <div class="pdf-info-item">
+                        <span class="pdf-info-label">Event Location</span>
+                        <span class="pdf-info-value">${place}</span>
+                    </div>
+                    <div class="pdf-info-item">
+                        <span class="pdf-info-label">Total Items</span>
+                        <span class="pdf-info-value">${selected.length}</span>
+                    </div>
+                </div>
+
+                <div class="pdf-items-title">Selected Accessories</div>
+
+                ${selected.map(item => `
+                    <div class="pdf-item">
+                        <img src="${item.image}" alt="${item.name}">
+                        <div>
+                            <div class="pdf-item-name">${item.name}</div>
+                            <div class="pdf-item-type">${item.id.startsWith('std-') ? 'Standard Company Item' : 'Event-Specific Item'}</div>
+                        </div>
+                    </div>
+                `).join('')}
+
+                <div class="pdf-footer">
+                    <p>Generated on ${new Date().toLocaleDateString()} | Event Management Portal</p>
+                </div>
+
+                <div class="preview-actions">
+                    <button class="btn btn-secondary" onclick="closePDFPreview()">Close</button>
+                    <button class="btn btn-success" onclick="downloadPDF()">Download as PDF</button>
+                </div>
+            `;
+
+            document.getElementById('pdfPreviewContent').innerHTML = previewHTML;
+            document.getElementById('pdfPreview').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePDFPreview() {
+            document.getElementById('pdfPreview').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        async function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const content = document.getElementById('pdfPreviewContent');
+
+            showNotification('Generating PDF... Please wait');
+
+            try {
+                const canvas = await html2canvas(content, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+
+                const imgWidth = 210;
+                const pageHeight = 297;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+
+                const customer = document.getElementById('customerName').value || 'Customer';
+                const date = document.getElementById('eventDate').value || 'no-date';
+                pdf.save(`Event_${customer}_${date}.pdf`);
+
+                showNotification('PDF downloaded successfully!');
+                closePDFPreview();
+            } catch (error) {
+                console.error('PDF Error:', error);
+                alert('Error generating PDF. Please try again.');
+            }
+        }
+
+        // ============================================
+        // EXPORT: Save the HTML file with embedded images
+        // ============================================
+        function exportHTML() {
+            let html = document.documentElement.outerHTML;
+            const accessoriesJSON = JSON.stringify(standardAccessories);
+            const oldArrayPattern = /let standardAccessories = \[\];/;
+            const newArrayCode = `let standardAccessories = ${accessoriesJSON};`;
+
+            html = html.replace(oldArrayPattern, newArrayCode);
+            html = html.replace(/<div class="export-section" id="exportSection" style="display: none;">[\s\S]*?<\/div>/, 
+                '<div class="export-section" id="exportSection" style="display: none;"></div>');
+
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'event_manager_with_inventory.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showNotification('File saved! Your images are now embedded permanently.', 'success');
+            needsExport = false;
+        }
+
+        // Initialize
+        renderAll();
+        updateSelectedSummary();
+    </script>
+</body>
+</html>
